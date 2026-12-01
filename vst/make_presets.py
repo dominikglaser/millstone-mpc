@@ -9,7 +9,8 @@ import json, os, subprocess, sys
 from preset_tags import TAGS, TYPES, STYLES, CHARACTERS
 from preset_fx import FX
 from preset_helpers import *
-from preset_pitch import true_to_note, MOVE
+from preset_pitch import true_to_note, MOVE, moved
+from preset_rework import rework
 import pack_dub, pack_classic, pack_rave, pack_techno, pack_space, pack_elements, pack_drums, pack_patch, pack_modular, pack_cross, pack_deep, pack_cinema
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -292,7 +293,8 @@ def main():
             if name in trim:
                 values["volume"] = trim[name]
             true_to_note(name, TAGS[name][0], values)
-            out.append(dict(filed(name, values, note), moved=MOVE.get(name, 0), values={k: values[k] for k in keys}))
+            rework(name, TAGS[name][0], values)
+            out.append(dict(filed(name, values, note), moved=moved(name, TAGS[name][0]), values={k: values[k] for k in keys}))
             table.append((TAGS[name][0], name, note))
     options = {p["key"]: p.get("options") for p in params}
     ranges = {p["key"]: (p.get("min"), p.get("max")) for p in params}
@@ -316,7 +318,8 @@ def main():
         if name in trim:
             values["volume"] = trim[name]
         true_to_note(name, TAGS[name][0], values)
-        out.append(dict(filed(name, values, note, unmatched=category == "Testing" or name in UNMATCHED), moved=MOVE.get(name, 0), values={k: values[k] for k in keys}))
+        rework(name, TAGS[name][0], values)
+        out.append(dict(filed(name, values, note, unmatched=category == "Testing" or name in UNMATCHED), moved=moved(name, TAGS[name][0]), values={k: values[k] for k in keys}))
         table.append((TAGS[name][0], name, note))
     for i, entry in enumerate(out):   # last: MPC's own PRESET menu then moves the PRESETS page's TYPE and PRESET along
         entry["values"]["p_index"] = i

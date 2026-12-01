@@ -70,10 +70,16 @@ VOICE = {
 NOT_PITCHED = {"Init", "Perc", "Riser/FX", "Texture"}
 
 
+def moved(name, category):
+    """Semitones a preset's oscillators move: MOVE, and basses one octave below the key (preset_rework.BASS_DOWN)."""
+    from preset_rework import BASS_DOWN
+    return MOVE.get(name, 0) - (BASS_DOWN if category == "Bass" else 0)
+
+
 def true_to_note(name, category, values, keys_on=("o1", "o2", "o3")):
     values.update(VOICE.get(name, {}))
     on = [o for o in keys_on if values[o + "_on"] == "ON"]
-    move = MOVE.get(name, 0)
+    move = moved(name, category)
     if move:
         for o in on:
             total = values[o + "_oct"] * 12 + values[o + "_semi"] + move
